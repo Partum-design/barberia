@@ -23,12 +23,12 @@ const mxnCompact = new Intl.NumberFormat("es-MX", { style: "currency", currency:
 
 // Paleta categórica validada (dataviz skill): pasos claros para superficie
 // clara, pasos oscuros para superficie oscura — mismo orden, sin ciclarla.
-const CATEGORICAL_LIGHT = ["#10162E", "#5C2015", "#8F3320", "#B4432A", "#A5822F"];
-const CATEGORICAL_DARK = ["#CBA135", "#A5822F", "#B4432A", "#8F3320", "#5C2015"];
-const INK_MUTED_LIGHT = "#756A5A";
-const INK_MUTED_DARK = "#E2C7C0";
-const GRID_LIGHT = "#E6DCC8";
-const GRID_DARK = "#5C2015";
+const CATEGORICAL_LIGHT = ["#c25e0a", "#2f8f5f", "#2563c9", "#b4432a", "#7c4dcc"];
+const CATEGORICAL_DARK = ["#f7931e", "#5cc08d", "#6db3ff", "#e06c64", "#c9a2ff"];
+const INK_MUTED_LIGHT = "#6b6b6b";
+const INK_MUTED_DARK = "#cccccc";
+const GRID_LIGHT = "#dddddd";
+const GRID_DARK = "#2c2c2c";
 
 function useEsDark() {
   const [esOscuro, setEsOscuro] = useState(false);
@@ -78,12 +78,14 @@ export default function ReportesPage() {
       .filter((m) => m.total > 0)
       .sort((a, b) => b.ingresos - a.ingresos);
 
-    const tarjeta = atendidas.filter((c) => c.metodo_pago === "tarjeta");
-    const efectivo = atendidas.filter((c) => c.metodo_pago === "efectivo");
-    const porMetodo = [
-      { metodo: "Tarjeta", ingresos: tarjeta.reduce((s, c) => s + c.precio, 0), citas: tarjeta.length },
-      { metodo: "Efectivo", ingresos: efectivo.reduce((s, c) => s + c.precio, 0), citas: efectivo.length },
-    ];
+    const porMetodo = (["tarjeta", "efectivo", "transferencia"] as const).map((m) => {
+      const lista = atendidas.filter((c) => (c.metodo_pago ?? "efectivo") === m);
+      return {
+        metodo: m === "tarjeta" ? "Tarjeta" : m === "efectivo" ? "Efectivo" : "Transferencia",
+        ingresos: lista.reduce((s, c) => s + c.precio, 0),
+        citas: lista.length,
+      };
+    });
 
     const dias = Array.from({ length: 14 }).map((_, i) => {
       const dia = addDays(new Date(), -13 + i);
@@ -144,7 +146,7 @@ export default function ReportesPage() {
                   <CartesianGrid horizontal={false} stroke={grid} />
                   <XAxis type="number" tickFormatter={(v) => mxnCompact.format(v)} tick={{ fill: inkMuted, fontSize: 12 }} axisLine={{ stroke: grid }} tickLine={false} />
                   <YAxis type="category" dataKey="nombre" width={90} tick={{ fill: inkMuted, fontSize: 12 }} axisLine={{ stroke: grid }} tickLine={false} />
-                  <Tooltip content={<TooltipCard formatter={(v) => mxn.format(v)} />} cursor={{ fill: esOscuro ? "rgba(255,255,255,0.04)" : "rgba(15,23,42,0.04)" }} />
+                  <Tooltip content={<TooltipCard formatter={(v) => mxn.format(v)} />} cursor={{ fill: esOscuro ? "rgba(255,255,255,0.04)" : "rgba(23,23,23,0.04)" }} />
                   <Bar dataKey="ingresos" name="Ingresos" radius={[0, 4, 4, 0]} barSize={22} label={{ position: "right", fill: inkMuted, fontSize: 11, formatter: (v) => mxnCompact.format(Number(v)) }}>
                     {datos.porBarbero.map((_, i) => (
                       <Cell key={i} fill={cat[i % cat.length]} />
@@ -164,7 +166,7 @@ export default function ReportesPage() {
                 <CartesianGrid horizontal={false} stroke={grid} />
                 <XAxis type="number" tickFormatter={(v) => mxnCompact.format(v)} tick={{ fill: inkMuted, fontSize: 12 }} axisLine={{ stroke: grid }} tickLine={false} />
                 <YAxis type="category" dataKey="metodo" width={90} tick={{ fill: inkMuted, fontSize: 12 }} axisLine={{ stroke: grid }} tickLine={false} />
-                <Tooltip content={<TooltipCard formatter={(v) => mxn.format(v)} />} cursor={{ fill: esOscuro ? "rgba(255,255,255,0.04)" : "rgba(15,23,42,0.04)" }} />
+                <Tooltip content={<TooltipCard formatter={(v) => mxn.format(v)} />} cursor={{ fill: esOscuro ? "rgba(255,255,255,0.04)" : "rgba(23,23,23,0.04)" }} />
                 <Bar dataKey="ingresos" name="Ingresos" radius={[0, 4, 4, 0]} barSize={28} label={{ position: "right", fill: inkMuted, fontSize: 11, formatter: (v) => mxnCompact.format(Number(v)) }}>
                   <Cell fill={cat[0]} />
                   <Cell fill={cat[1]} />
@@ -182,7 +184,7 @@ export default function ReportesPage() {
                 <CartesianGrid vertical={false} stroke={grid} />
                 <XAxis dataKey="fecha" tick={{ fill: inkMuted, fontSize: 11 }} axisLine={{ stroke: grid }} tickLine={false} interval={1} />
                 <YAxis allowDecimals={false} tick={{ fill: inkMuted, fontSize: 12 }} axisLine={{ stroke: grid }} tickLine={false} />
-                <Tooltip content={<TooltipCard formatter={(v) => String(v)} />} cursor={{ fill: esOscuro ? "rgba(255,255,255,0.04)" : "rgba(15,23,42,0.04)" }} />
+                <Tooltip content={<TooltipCard formatter={(v) => String(v)} />} cursor={{ fill: esOscuro ? "rgba(255,255,255,0.04)" : "rgba(23,23,23,0.04)" }} />
                 <Bar dataKey="atendidas" name="Atendidas" stackId="d" fill={cat[0]} barSize={18} />
                 <Bar dataKey="faltas" name="No asistió" stackId="d" fill={cat[2]} />
                 <Bar dataKey="agendadas" name="Por llegar" stackId="d" fill={cat[1]} radius={[4, 4, 0, 0]} />
@@ -247,7 +249,7 @@ function SinSesion() {
       <p className="anim-in text-lg font-semibold">Inicia sesión como administrador para ver este panel</p>
       <Link
         href="/login"
-        className="anim-in anim-d1 rounded-full bg-gradient-to-r from-brand-600 to-accent-500 px-6 py-2.5 text-sm font-semibold text-white shadow-md"
+        className="anim-in anim-d1 rounded-full bg-gradient-to-r from-brand-600 to-accent-500 px-6 py-2.5 text-sm font-semibold text-black shadow-md"
       >
         Iniciar sesión
       </Link>

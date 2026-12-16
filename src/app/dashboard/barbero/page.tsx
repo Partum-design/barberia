@@ -7,12 +7,13 @@ import { es } from "date-fns/locale";
 import { Banknote, CalendarDays, CalendarPlus, CheckCircle2, CreditCard, Home, MapPin, ScanLine, UserX, Users } from "lucide-react";
 import { Modal } from "@/components/panel/Modal";
 import { EditorCita } from "@/components/citas/EditorCita";
-import { BotonesCobro } from "@/components/citas/BotonesCobro";
+import { BotonesCobro, ETIQUETA_METODO } from "@/components/citas/BotonesCobro";
 import { PanelShell, KpiPastel } from "@/components/shell/PanelShell";
 import { PanelHero } from "@/components/panel/PanelHero";
 import { CalendarOverview } from "@/components/calendar/CalendarOverview";
 import { ETIQUETA_ESTADO_CITA, resumirCitas, useBarberia } from "@/lib/store";
 import { OtroRol } from "@/components/panel/ModuleUI";
+import { AvisoGoogle } from "@/components/app/AvisoGoogle";
 
 const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
 
@@ -95,6 +96,9 @@ export default function DashboardBarberoPage() {
         }
       />
 
+      {/* Vuelve a Configuración: ahí está la tarjeta que confirma «¡Listo!». */}
+      <AvisoGoogle usuarioId={sesion.id} volverA="/dashboard/barbero/configuracion" rol="barbero" />
+
       {aviso && (
         <p className="aviso-ok anim-pop mb-4" role="status">
           <CheckCircle2 className="h-4 w-4 shrink-0" /> {aviso}
@@ -145,7 +149,7 @@ export default function DashboardBarberoPage() {
             className={`anim-in anim-d${Math.min(i + 1, 6)} card-hover flex flex-wrap items-center gap-4 rounded-2xl p-4 shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10`}
             style={{ background: "var(--card)" }}
           >
-            <div className="flex w-16 shrink-0 flex-col items-center rounded-xl bg-gradient-to-b from-brand-600 to-accent-600 py-2 text-white">
+            <div className="flex w-16 shrink-0 flex-col items-center rounded-xl bg-gradient-to-b from-brand-600 to-accent-600 py-2 text-black">
               <span className="text-[10px] font-medium capitalize opacity-90">
                 {format(new Date(cita.inicio), "d MMM", { locale: es })}
               </span>
@@ -168,7 +172,8 @@ export default function DashboardBarberoPage() {
                 {cita.estado_pago === "pagado" ? (
                   <>
                     {cita.metodo_pago === "tarjeta" ? <CreditCard className="h-3 w-3" /> : <Banknote className="h-3 w-3" />} Pagado ·{" "}
-                    {cita.metodo_pago === "tarjeta" ? "Tarjeta" : "Efectivo"}
+                    {ETIQUETA_METODO[cita.metodo_pago] ?? "Efectivo"}
+                    {cita.propina ? ` · +${mxn.format(cita.propina)} propina` : ""}
                   </>
                 ) : (
                   <><Banknote className="h-3 w-3" /> Pago pendiente</>
@@ -177,7 +182,7 @@ export default function DashboardBarberoPage() {
             </div>
             <div className="flex items-center gap-2">
               {cita.estado_pago === "pendiente" && cita.estado !== "cancelada" && cita.estado !== "no_asistio" && permisos.cobrar && (
-                <BotonesCobro compacto precio={cita.precio} onCobrar={(metodo) => store.cobrar(cita.id, metodo)} />
+                <BotonesCobro compacto precio={cita.precio} onCobrar={(metodo, propina, productos) => store.cobrar(cita.id, metodo, propina, productos)} />
               )}
               {cita.modalidad === "domicilio" &&
                 cita.direccion_domicilio &&
@@ -186,7 +191,7 @@ export default function DashboardBarberoPage() {
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cita.direccion_domicilio)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full bg-accent-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-600"
+                    className="rounded-full bg-accent-500 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-accent-400"
                   >
                     Ver dirección
                   </a>
@@ -240,7 +245,7 @@ function SinSesion({ rol }: { rol: string }) {
       <p className="anim-in text-lg font-semibold">Inicia sesión como {rol} para ver este panel</p>
       <Link
         href="/login"
-        className="anim-in anim-d1 rounded-full bg-gradient-to-r from-brand-600 to-accent-500 px-6 py-2.5 text-sm font-semibold text-white shadow-md"
+        className="anim-in anim-d1 rounded-full bg-gradient-to-r from-brand-600 to-accent-500 px-6 py-2.5 text-sm font-semibold text-black shadow-md"
       >
         Iniciar sesión
       </Link>

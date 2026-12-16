@@ -135,7 +135,9 @@ export async function middleware(req: NextRequest) {
   }
 
   // Suspensión temporal: toda página muestra el aviso (ver src/lib/suspension.ts).
-  if (ruta !== "/suspendido" && sitioSuspendido()) {
+  // El aviso de privacidad sigue visible: Google lo revisa para la app OAuth.
+  const exenta = ["/suspendido", "/privacidad", "/aviso-de-privacidad"].some((p) => ruta.startsWith(p));
+  if (!exenta && sitioSuspendido()) {
     return NextResponse.rewrite(new URL("/suspendido", req.url));
   }
 

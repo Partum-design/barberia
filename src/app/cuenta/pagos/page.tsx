@@ -97,7 +97,7 @@ export default function PagosPage() {
                 <p className="truncate font-medium">{c.barbero_nombre}</p>
                 <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
                   {format(new Date(c.inicio), "d 'de' MMMM, yyyy", { locale: es })} ·{" "}
-                  {c.metodo_pago === "tarjeta" ? "Tarjeta en línea" : "Efectivo en barbería"}
+                  {c.metodo_pago === "tarjeta" ? "Tarjeta" : c.metodo_pago === "transferencia" ? "Transferencia" : "Efectivo en barbería"}
                 </p>
               </div>
               <div className="text-right">
@@ -125,7 +125,7 @@ function SinSesion() {
       <p className="anim-in text-lg font-semibold">Inicia sesión para ver tus pagos</p>
       <Link
         href="/login"
-        className="anim-in anim-d1 rounded-full bg-gradient-to-r from-brand-600 to-accent-500 px-6 py-2.5 text-sm font-semibold text-white shadow-md"
+        className="anim-in anim-d1 rounded-full bg-gradient-to-r from-brand-600 to-accent-500 px-6 py-2.5 text-sm font-semibold text-black shadow-md"
       >
         Iniciar sesión
       </Link>

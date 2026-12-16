@@ -1,0 +1,457 @@
+/* ==========================================================================
+   CortMart (noviembre 2026), con el monograma CM nuevo.
+
+   Última hoja que se carga: fija la paleta y los componentes de marca sobre
+   las anteriores. Reglas:
+   · Base negra con tinta blanca y el monograma en blanco y negro: es la
+     estructura. El color entra en el acento y en las fotos.
+   · Acento: el naranja de letrero de CortMart, en detalles (filetes,
+     etiquetas, indicadores, precios, interruptores, hover del botón).
+     El botón principal sigue blanco: es lo que más contrasta.
+   · Fotos a todo color. Estados: verde (éxito) y rojo (error).
+   · Bordes nítidos, sombras duras.
+   · Logotipo: negro sobre fondo claro, blanco sobre fondo oscuro.
+   ========================================================================== */
+
+html:root,
+html.dark {
+  --surface-0: #000000;
+  --surface-1: #0a0a0a;
+  --surface-2: #111111;
+  --surface-3: #1a1a1a;
+  --surface-4: #222222;
+  --bg: #000000;
+  --card: #111111;
+  --night: #111111;
+
+  --ink: #ffffff;
+  --ink-muted: rgba(255, 255, 255, 0.62);
+  /* 0.55 y no 0.4: así el texto auxiliar pasa 4.5:1 incluso sobre #222 */
+  --ink-faint: rgba(255, 255, 255, 0.55);
+  --ink-ghost: rgba(255, 255, 255, 0.4);
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+
+  /* Acento de color: naranja de letrero (contraste ≥ 7:1 sobre negro) */
+  --acento: #f7931e;
+  --acento-vivo: #ff9a2e;
+  --acento-suave: rgba(247, 147, 30, 0.14);
+  --gold: var(--acento);
+  --gold-soft: #ffc067;
+  --gold-deep: #e8820f;
+  --brass-50: #ffe2bd;
+  --brass-100: #ffc067;
+  --brass-800: #7a3d08;
+  --vital: var(--acento);
+  --pulse: #e8820f;
+  --signal: var(--acento-vivo);
+  --barberial: #e2780c;
+  --deep: #e8820f;
+  --oxblood: #8f3320;
+  --oxblood-soft: #b0453a;
+  --warn: #e8b04a;
+  --ok: #5cc08d;
+  --danger: #e06c64;
+
+  --cm-orange: var(--acento);
+  --cm-orange-hot: var(--acento-vivo);
+  --cm-orange-deep: #e8820f;
+  --cm-ink-dark: #000000;
+  --glow-brass: 0 0 0 1px rgba(247, 147, 30, 0.25), 0 18px 44px -24px rgba(247, 147, 30, 0.45);
+  --sombra-dura: 4px 4px 0 #000000;
+
+  accent-color: var(--acento);
+}
+
+::selection { background: var(--acento); color: #000000; }
+
+/* Fondo: negro con el muro insinuado y una luz cálida de foco arriba */
+body {
+  background:
+    radial-gradient(ellipse 70% 45% at 85% -10%, rgba(255, 122, 18, 0.12), transparent 62%),
+    radial-gradient(ellipse 60% 45% at 0% 105%, rgba(247, 147, 30, 0.06), transparent 60%),
+    radial-gradient(130% 100% at 50% 40%, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.96) 75%),
+    var(--cm-brick) 0 0 / 120px 60px,
+    #000000;
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+/* ── Botón principal: placa blanca, texto negro, mayúsculas ───────────── */
+.btn-gold,
+.cm .cm-btn:not(.cm-btn-ghost),
+.cm-btn:not(.cm-btn-ghost) {
+  border: 2px solid #ffffff;
+  border-radius: 0;
+  clip-path: none;
+  background: #ffffff;
+  color: #000000;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  box-shadow: var(--sombra-dura);
+  filter: none;
+}
+.cm .cm-btn::after, .cm-btn::after { display: none; }
+@media (hover: hover) {
+  .btn-gold:hover,
+  .cm .cm-btn:not(.cm-btn-ghost):hover,
+  .cm-btn:not(.cm-btn-ghost):hover {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: #000000;
+    filter: none;
+    box-shadow: 4px 4px 0 #000000;
+  }
+}
+.btn-gold:focus-visible,
+.cm-btn:focus-visible,
+.btn-linea:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+
+/* ── Botón secundario: negro con borde blanco ─────────────────────────── */
+.btn-linea,
+.cm .cm-btn-ghost,
+.cm-btn-ghost {
+  border: 1.5px solid #ffffff;
+  border-radius: 0;
+  background: #000000;
+  color: #ffffff;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+@media (hover: hover) {
+  .btn-linea:hover,
+  .cm .cm-btn-ghost:hover,
+  .cm-btn-ghost:hover { background: #000000; color: var(--acento); border-color: var(--acento); }
+}
+.btn-linea.is-danger { color: var(--danger); border-color: var(--danger); }
+
+/* ── Navegación del panel: activo en blanco plano ─────────────────────── */
+.app-nav-item.is-active,
+.app-mobile-item.is-active,
+.mode-tab.is-active {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: none;
+}
+.app-nav-item.is-active { box-shadow: inset 4px 0 0 var(--acento); }
+.app-nav-item.is-active .app-nav-icon,
+.app-mobile-item.is-active svg { color: #000000; }
+.app-nav-item:not(.is-active):hover .app-nav-icon { color: var(--acento); }
+
+/* ── Marca: el monograma grande, sin placa ni recuadro ─────────────────── */
+.app-brand-mark,
+.app-mobile-mark,
+.login-brand-mark,
+.cm-logo-mark {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  color: #ffffff;
+  overflow: visible;
+}
+.logo-cm { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6)); }
+.app-brand-pulse { display: none; }
+
+/* Cinta bajo el logotipo del sidebar: rayas diagonales blancas y negras */
+.app-brand::after {
+  height: 4px;
+  border-radius: 0;
+  background-image: repeating-linear-gradient(-55deg, #ffffff 0 6px, var(--acento) 6px 12px, #ffffff 12px 18px, #000000 18px 24px);
+  opacity: 0.9;
+}
+.rule-chevron,
+.landing-hero::after {
+  background-image: repeating-linear-gradient(-55deg, #ffffff 0 0.5rem, var(--acento) 0.5rem 1rem, #ffffff 1rem 1.5rem, #000000 1.5rem 2rem);
+  border-radius: 0;
+}
+
+/* ── Titulares: condensados, mayúsculas, tracking apretado ────────────── */
+.app-page > header h1,
+.panel-hero-title,
+.login-story-copy h1,
+.login-access h2,
+.booking-hero-copy h1,
+.cm .cm-hero-title {
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  color: #ffffff;
+}
+.app-page > header::after { background: linear-gradient(90deg, var(--acento), transparent); height: 4px; width: 7rem; }
+.module-panel-head p:first-child { color: var(--acento); }
+
+/* ── Marca de agua del monograma: portada y login ─────────────────────── */
+.cm .cm-hero::after,
+.login-page::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: url("/marca/logo-cm-blanco-recorte.png") center / contain no-repeat;
+}
+.cm .cm-hero::after {
+  z-index: -1;
+  right: -6%;
+  top: 50%;
+  width: min(78vw, 46rem);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  opacity: 0.14;
+}
+.login-page { position: relative; isolation: isolate; overflow: hidden; background: #000000; }
+.login-page::before {
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: min(120vw, 60rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  opacity: 0.06;
+}
+
+/* Fotos a todo color, con un poco más de viveza */
+.cm .cm-hero-photo img,
+.cm .cm-frame img,
+.cm .cm-barber img,
+.cm .cm-gallery img,
+.cm-tienda-pagina img:not(.logo-cm) { filter: saturate(1.12) contrast(1.04); }
+
+/* ── Superficies: tarjetas nítidas sobre negro ────────────────────────── */
+.module-panel,
+.panel-card,
+.login-shell { border-color: var(--line-strong); }
+
+/* Estados: sólo verde y rojo */
+.badge-ok, .estado-confirmada, .is-confirmada { color: var(--ok); }
+.badge-danger, .estado-cancelada, .is-cancelada { color: var(--danger); }
+
+/* ── Campana y aviso en pantalla ──────────────────────────────────────── */
+.campana-boton { background: #000000; border-color: rgba(255, 255, 255, 0.18); color: #ffffff; }
+.campana-boton:hover { border-color: #ffffff; }
+.campana-punto { background: var(--acento); color: #000000; box-shadow: 0 0 0 2px #000000; }
+.campana-panel { background: #000000; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 0; box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.08); }
+.campana-panel li a:hover { background: rgba(255, 255, 255, 0.06); }
+.campana-panel li.is-nueva a { box-shadow: inset 3px 0 0 var(--acento); }
+.campana-activar { color: var(--acento); text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* ── Interruptores: pista blanca encendida, perilla negra ─────────────── */
+.alta-switch.is-on i::after,
+.interruptor-pista.is-on span,
+.permiso-fila[aria-checked="true"] .permiso-switch::after { background: #000000; }
+.reserva-servicio.is-elegido .reserva-servicio-check { color: #000000; }
+
+/* Login: titulares en mayúsculas (la foto va a todo color) */
+.login-title-lg,
+.login-story-title { text-transform: uppercase; letter-spacing: -0.005em; }
+/* El monograma de agua también detrás del formulario */
+.login-access { position: relative; isolation: isolate; }
+.login-access::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -12%;
+  bottom: -10%;
+  width: 70%;
+  aspect-ratio: 1;
+  background: url("/marca/logo-cm-blanco-recorte.png") center / contain no-repeat;
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+/* Tamaños del monograma: que destaque */
+.cm .cm-logo-mark { flex: none; width: 3.6rem; height: 4.4rem; }
+.cm .cm-nav { padding-block: 0.4rem; }
+.cm .cm-footer-brand .cm-logo-mark { width: 6rem; height: 7.4rem; }
+.login-brand { gap: 0.9rem; }
+.login-brand-mark { flex: none; width: 4.8rem; height: 5.9rem; }
+.app-brand-mark { flex: none; width: 4.4rem; height: 5.4rem; }
+.app-brand { gap: 0.85rem; align-items: center; }
+.app-mobile-mark { flex: none; width: 2.6rem; height: 3.2rem; }
+@media (min-width: 1024px) {
+  .cm .cm-logo-mark { width: 4.6rem; height: 5.6rem; }
+  .cm .cm-nav { padding-block: 0.25rem; }
+}
+
+/* ── Color con intención ──────────────────────────────────────────────── */
+/* Enlaces de texto y etiquetas pequeñas toman el acento */
+.kicker,
+.login-kicker,
+.cm .cm-eyebrow,
+.booking-hero .kicker { color: var(--acento); }
+.app-page a:not([class]):hover,
+.login-access a:not([class]):hover { color: var(--acento); }
+/* Iconos de las métricas con el acento */
+.metric-grid svg { color: var(--acento); }
+/* Foco del teclado visible y con color */
+:focus-visible { outline-color: var(--acento); }
+/* Aviso en pantalla: icono con el acento */
+.aviso-vivo { border-color: rgba(247, 147, 30, 0.45); }
+.aviso-vivo-icono { background: var(--acento); color: #000000; }
+
+/* ── Portada con color: estrellas, reseñas, nombres y fotos ───────────── */
+html:root { --estrella: #ffc531; }
+.cm .cm-stars { color: var(--estrella); filter: drop-shadow(0 0 6px rgba(255, 197, 49, 0.35)); }
+.cm .cm-rating strong { color: var(--estrella); }
+.cm .cm-rating:hover { border-color: var(--estrella); }
+
+/* Reseñas: tarjeta central con filo naranja y avatar de color por autor */
+.cm .cm-reviews { background: radial-gradient(60% 50% at 50% 40%, rgba(247, 147, 30, 0.14), transparent 70%), var(--cm-bg); }
+.cm .cm-review { background: linear-gradient(180deg, #17110b, #0a0a0a); border-color: rgba(247, 147, 30, 0.28); }
+.cm .cm-review.is-center { border-color: var(--acento); box-shadow: 0 30px 70px -24px rgba(247, 147, 30, 0.45); }
+.cm .cm-review-quote { background: var(--acento); color: #000000; }
+.cm .cm-review footer b { color: var(--acento); font-size: 1.02rem; }
+.cm .cm-review footer { border-top-color: rgba(247, 147, 30, 0.25); }
+.cm .cm-review-avatar { color: #000000; font-weight: 700; }
+.cm .cm-review:nth-child(5n + 1) .cm-review-avatar { background: #f7931e; }
+.cm .cm-review:nth-child(5n + 2) .cm-review-avatar { background: #5cc08d; }
+.cm .cm-review:nth-child(5n + 3) .cm-review-avatar { background: #6db3ff; }
+.cm .cm-review:nth-child(5n + 4) .cm-review-avatar { background: #ffc531; }
+.cm .cm-review:nth-child(5n + 5) .cm-review-avatar { background: #f08a9b; }
+
+/* Nombres: barberos, servicios y productos con el acento */
+.cm .cm-barber h3 { color: var(--acento); }
+.cm .cm-barber-role { color: var(--estrella); }
+.cm .cm-service h3,
+.cm .cm-prod h3 { color: var(--acento); }
+.cm .cm-prod-precio { -webkit-text-fill-color: currentColor; background: none; color: var(--estrella); }
+.cm .cm-barber-avatar { background: conic-gradient(from 0deg, var(--acento), #ffc531, #5cc08d, #6db3ff, var(--acento)); }
+
+/* Titular de portada: la segunda palabra en naranja de letrero */
+.cm .cm-hero-title .is-accent { background: linear-gradient(180deg, #ffd08a, var(--acento) 55%, #e8820f); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+
+/* ── Legibilidad: nunca texto negro sobre negro ni blanco sobre blanco ── */
+/* Las listas desplegables del sistema usan fondo oscuro (color-scheme dark) */
+select option,
+.cobro-agregar select option { background: #111111; color: #ffffff; }
+/* Botón principal y secundario: el texto siempre del color contrario al fondo */
+.btn-gold *, .cm .cm-btn:not(.cm-btn-ghost) * { color: inherit; }
+/* Palabra destacada de los títulos de sección en naranja */
+.cm .cm-h2 span { color: var(--acento); -webkit-text-fill-color: var(--acento); }
+
+/* ── Pantalla de carga con el monograma ───────────────────────────────── */
+.precarga {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(50% 40% at 50% 45%, rgba(247, 147, 30, 0.16), transparent 70%),
+    #000000;
+  transition: opacity 450ms ease, visibility 0s linear 450ms;
+  /* Respaldo sin JavaScript: se va sola a los 4 s */
+  animation: precarga-respaldo 0.45s ease 4s forwards;
+}
+.precarga.is-saliendo { opacity: 0; visibility: hidden; }
+.precarga-marca { display: grid; justify-items: center; gap: 1.6rem; }
+.precarga-marca img {
+  width: clamp(7.5rem, 26vw, 11rem);
+  height: auto;
+  filter: drop-shadow(0 0 28px rgba(247, 147, 30, 0.35));
+  animation: precarga-entra 700ms cubic-bezier(0.22, 1, 0.36, 1) both, precarga-pulso 1.6s ease-in-out 700ms infinite;
+}
+.precarga-barra {
+  position: relative;
+  width: 8rem;
+  height: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+}
+.precarga-barra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: repeating-linear-gradient(-55deg, #ffffff 0 4px, var(--acento) 4px 8px);
+  animation: precarga-carga 1.1s ease-in-out infinite;
+}
+@keyframes precarga-entra { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
+@keyframes precarga-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes precarga-carga { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes precarga-respaldo { to { opacity: 0; visibility: hidden; } }
+html[data-movimiento="reducido"] .precarga-marca img,
+html[data-movimiento="reducido"] .precarga-barra::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .precarga-marca img, .precarga-barra::after { animation: none; }
+}
+/* Teléfono: el monograma solo, sin el texto, para que no choque con los botones */
+@media (max-width: 479px) {
+  .cm .cm-nav .cm-logo-text { display: none; }
+  .cm .cm-logo-mark { width: 3.3rem; height: 4rem; }
+}
+.cm .cm-logo-mark,
+.cm .cm-footer-brand .cm-logo-mark { background: transparent; }
+
+/* Enlaces al Aviso de Privacidad */
+.cm .cm-footer-privacidad { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.9rem; color: #ffffff; text-decoration: underline; text-underline-offset: 0.2em; }
+.login-privacidad { margin-top: 0.75rem; text-align: center; font-size: 0.9rem; }
+.login-privacidad a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #ffffff; text-decoration: underline; text-underline-offset: 0.2em; }
+.app-privacidad { display: block; margin-top: 0.4rem; padding: 0.4rem 0.5rem; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.7); text-decoration: underline; text-underline-offset: 0.2em; }
+.app-privacidad:hover { color: #ffffff; }
+.app-privacidad-pie { margin-top: 2.5rem; padding-bottom: 1rem; text-align: center; font-size: 0.875rem; }
+.app-privacidad-pie a { display: inline-flex; align-items: center; min-height: 2.75rem; color: rgba(255, 255, 255, 0.75); text-decoration: underline; text-underline-offset: 0.2em; }
+@media (min-width: 1024px) { .app-privacidad-pie { display: none; } }
+
+/* ── Panel: sin solapamientos y cajas limpias ──────────────────────────
+   La barra lateral ya no recorta lo que sale de ella (avisos), el nombre
+   cabe completo, el activo es un rectángulo y las tarjetas dejan de tener
+   esquinas cortadas que partían el borde. */
+@media (min-width: 768px) {
+  .app-sidebar {
+    width: 17.5rem;
+    padding: 1.1rem 1rem;
+    overflow: visible;
+    z-index: 40;
+  }
+}
+.app-sidebar::after { display: none; }
+.app-brand { gap: 0.7rem; padding: 0.25rem 0.25rem 0.6rem; min-width: 0; }
+.app-brand-mark { width: 4rem; height: 4.9rem; }
+.app-brand > .leading-none { min-width: 0; flex: 1; }
+.app-brand .block:first-child {
+  max-width: none !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-size: 1.05rem !important;
+  line-height: 1.05 !important;
+  letter-spacing: 0.04em !important;
+}
+.app-brand .block:last-child { margin-top: 0.35rem; letter-spacing: 0.22em; }
+.app-brand::after { left: 0.25rem; right: 0.25rem; bottom: -0.2rem; }
+.app-nav-label { margin-top: 1.6rem; }
+.app-nav { gap: 0.25rem; padding-right: 0.45rem; margin-right: -0.25rem; scrollbar-gutter: stable; }
+.app-nav-item { border-radius: 0.6rem; line-height: 1.2; }
+.app-nav-item:hover { transform: none; }
+.app-nav-item.is-active {
+  clip-path: none;
+  border-radius: 0.6rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.app-user-card { margin-top: 0.75rem; border-radius: 1rem; }
+
+/* Avisos desde la tarjeta del usuario: salen hacia el contenido, encima */
+.app-sidebar .app-user-card { position: relative; }
+.app-sidebar .campana { position: static; }
+.app-sidebar .campana-boton { position: relative; }
+.app-sidebar .campana.is-arriba .campana-panel {
+  left: calc(100% + 1.75rem);
+  bottom: 0;
+  width: 22rem;
+  max-height: min(30rem, calc(100vh - 3rem));
+  z-index: 80;
+}
+
+/* Tarjetas: esquinas redondas en vez de cortadas */
+.kpi-card,
+.metric-card {
+  clip-path: none;
+  border-radius: 1rem;
+}
+.kpi-card::before { height: 3px; }
+.cm .cm-cta-tel { clip-path: none; border-radius: 0.75rem; }

@@ -26,8 +26,8 @@ import { Modal } from "@/components/panel/Modal";
 import { EditorCita } from "@/components/citas/EditorCita";
 import { QrCita } from "@/components/citas/QrCita";
 import { BotonGuardarQr } from "@/components/citas/BotonGuardarQr";
-import { BotonesCobro } from "@/components/citas/BotonesCobro";
-import { ETIQUETA_ESTADO_CITA, enlaceDeCita, nombreDelNegocio, resumirCitas, useBarberia, type Cita, type EstadoCita, type MetodoPago } from "@/lib/store";
+import { BotonesCobro, ETIQUETA_METODO } from "@/components/citas/BotonesCobro";
+import { ETIQUETA_ESTADO_CITA, enlaceDeCita, nombreDelNegocio, resumirCitas, useBarberia, type Cita, type EstadoCita, type MetodoPago, type ProductoEnCobro } from "@/lib/store";
 
 type Rango = "hoy" | "proximas" | "pasadas" | "todas";
 
@@ -260,9 +260,15 @@ export default function CitasAdminPage() {
                           void cambiarEstado(c, "cancelada", "Cita cancelada.");
                         }
                       }}
-                      onCobrar={(metodo) => {
-                        store.cobrar(c.id, metodo);
-                        setAviso(`Cobro de ${moneda.format(c.precio)} en ${metodo === "tarjeta" ? "tarjeta" : "efectivo"} registrado.`);
+                      onCobrar={(metodo, propina, productos, totalProductos) => {
+                        store.cobrar(c.id, metodo, propina, productos);
+                        const incluye = [
+                          totalProductos > 0 ? `${moneda.format(totalProductos)} de productos` : "",
+                          propina > 0 ? `${moneda.format(propina)} de propina` : "",
+                        ].filter(Boolean);
+                        setAviso(
+                          `Cobro de ${moneda.format(c.precio + totalProductos + propina)} en ${ETIQUETA_METODO[metodo].toLowerCase()} registrado${incluye.length ? ` (incluye ${incluye.join(" y ")})` : ""}.`
+                        );
                       }}
                       onEditar={() => setEditor({ cita: c })}
                       onEliminar={() => void eliminar(c)}
@@ -352,7 +358,7 @@ function FilaCita({
   onLlego: () => void;
   onFalta: () => void;
   onCancelar: () => void;
-  onCobrar: (metodo: MetodoPago) => void;
+  onCobrar: (metodo: MetodoPago, propina: number, productos: ProductoEnCobro[], totalProductos: number) => void;
   onEditar: () => void;
   onEliminar: () => void;
   onQr: () => void;
@@ -387,7 +393,9 @@ function FilaCita({
           </span>
           {c.estado !== "cancelada" && c.estado !== "no_asistio" && (
             <span className={`badge ${c.estado_pago === "pagado" ? "badge-gold" : "badge-neutral"}`}>
-              {c.estado_pago === "pagado" ? `Pagada · ${c.metodo_pago === "tarjeta" ? "Tarjeta" : "Efectivo"}` : "Sin pagar"}
+              {c.estado_pago === "pagado"
+                ? `Pagada · ${ETIQUETA_METODO[c.metodo_pago] ?? "Efectivo"}${c.propina ? ` · +${moneda.format(c.propina)} propina` : ""}`
+                : "Sin pagar"}
             </span>
           )}
           {c.estado === "confirmada" && pasada && <span className="badge badge-warm">Hora pasada</span>}

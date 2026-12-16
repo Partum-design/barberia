@@ -4,9 +4,11 @@ import "./globals.css";
 import "./tema-cortmart.css";
 import "./correcciones-qa.css";
 import "./experiencia-movil.css";
+import "./marca-bn.css";
 import { Marca } from "@/components/shell/Marca";
 import { Accesibilidad, SCRIPT_ACCESIBILIDAD } from "@/components/a11y/Accesibilidad";
 import { RegistrarApp } from "@/components/app/RegistrarApp";
+import { Precarga } from "@/components/shell/Precarga";
 import { InvitacionApp } from "@/components/app/InvitacionApp";
 
 // Display grotesk para titulares de producto
@@ -59,16 +61,16 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "CortMart", statusBarStyle: "black" },
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/iconos/icono-32.png", type: "image/png", sizes: "32x32" },
-      { url: "/iconos/icono-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/iconos/icono-32-v2.png", type: "image/png", sizes: "32x32" },
+      { url: "/iconos/icono-192-v2.png", type: "image/png", sizes: "192x192" },
     ],
-    apple: "/iconos/apple-touch-icon.png",
+    apple: "/iconos/apple-touch-icon-v2.png",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0806",
+  themeColor: "#000000",
   colorScheme: "dark",
   // Para respetar la barra del iPhone (zona segura) en la app instalada.
   viewportFit: "cover",
@@ -82,10 +84,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`dark ${outfit.variable} ${jakarta.variable} ${playfair.variable} ${bebas.variable} ${plexMono.variable} ${anton.variable}`}
     >
       <head>
+        <link rel="preload" href="/marca/logo-cm-blanco-recorte.png" as="image" />
         {/* Aplica las opciones de accesibilidad guardadas antes de pintar */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_ACCESIBILIDAD }} />
       </head>
       <body className="antialiased">
+        <Precarga />
         <a href="#contenido" className="skip-link">
           Saltar al contenido
         </a>
@@ -99,6 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <InvitacionApp />
         <footer className="site-footer">
           <Marca />
+          <a href="/aviso-de-privacidad">Aviso de Privacidad</a>
           <span>
             Desarrollado por{" "}
             <a href="https://partumdesign.com.mx" target="_blank" rel="noopener noreferrer">

@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { DESTINO_POR_ROL, RUTAS_PROTEGIDAS, resolverRol } from "@/lib/auth/roles";
+import { sitioSuspendido } from "@/lib/suspension";
 
 // ---------------------------------------------------------------------------
 // El middleware hace dos trabajos independientes:
@@ -121,22 +122,37 @@ async function sesionYGuardas(req: NextRequest) {
   return respuesta;
 }
 
+// Rutas que ya revisaba el middleware antes de la suspensión temporal.
+const API_LIMITADAS = ["/api/bookings", "/api/search", "/api/auth/registro", "/api/auth/telefono"];
+const PAGINAS_CON_SESION = ["/dashboard", "/cuenta", "/login"];
+
 export async function middleware(req: NextRequest) {
-  if (req.nextUrl.pathname.startsWith("/api/")) {
+  const ruta = req.nextUrl.pathname;
+
+  if (ruta.startsWith("/api/")) {
+    if (!API_LIMITADAS.some((p) => ruta.startsWith(p))) return NextResponse.next();
     return (await limitar(req)) ?? NextResponse.next();
   }
-  if (!authConfigurada) return NextResponse.next();
+
+  // Suspensión temporal: toda página muestra el aviso (ver src/lib/suspension.ts).
+  if (ruta !== "/suspendido" && sitioSuspendido()) {
+    return NextResponse.rewrite(new URL("/suspendido", req.url));
+  }
+
+  if (!authConfigurada || !PAGINAS_CON_SESION.some((p) => ruta.startsWith(p))) {
+    return NextResponse.next();
+  }
   return sesionYGuardas(req);
 }
 
 export const config = {
+  // Todas las páginas (por la suspensión temporal) y las API con límite.
+  // Se excluyen archivos estáticos, íconos, el service worker y el manifiesto.
   matcher: [
+    "/((?!_next/|api/|iconos/|marca/|negocio/|wallet/|favicon.ico|sw.js|manifest.webmanifest|robots.txt|sitemap.xml).*)",
     "/api/bookings/:path*",
     "/api/search/:path*",
     "/api/auth/registro",
     "/api/auth/telefono",
-    "/dashboard/:path*",
-    "/cuenta/:path*",
-    "/login",
   ],
 };
